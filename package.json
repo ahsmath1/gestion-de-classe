@@ -1,12 +1,13 @@
 {
   "name": "gestion-de-classe-v7-modulaire",
-  "version": "7.3.0",
+  "version": "7.3.1",
   "private": true,
   "type": "module",
-  "description": "Application locale de gestion de classe, V7.3.0 — rapports détaillés des absences et retards",
+  "description": "Application locale de gestion de classe, V7.3.1 — partage PDF iOS des absences et retards",
   "scripts": {
     "check:syntax": "node --experimental-vm-modules tests/check-modules.js",
     "check:smoke": "node tests/smoke-modules.js",
-    "test": "npm run check:syntax && npm run check:smoke"
+    "test": "npm run check:syntax && npm run check:smoke && npm run check:pdf",
+    "check:pdf": "node tests/pdf-report-tests.js"
   }
 }

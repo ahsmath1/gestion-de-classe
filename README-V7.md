@@ -95,7 +95,7 @@ Ajout de règles CSS pour limiter les débordements horizontaux sur les écrans 
 Limite : la fusion de sauvegardes JSON conserve les paramètres déjà présents sur l'appareil cible ; elle ne fusionne pas automatiquement les historiques Contrôle rapide de deux appareils.
 
 
-## V7.3.0 — Rapports détaillés des absences et retards
+## V7.3.1 — Rapports détaillés des absences et retards
 
 - Ajout dans « Statistiques & Bilans » de deux formats : rapport individuel et rapport collectif.
 - Un élève est inclus si son nombre d'absences est strictement supérieur à 3 OU si son nombre de retards est strictement supérieur à 3 ; les deux seuils sont calculés séparément.
@@ -105,3 +105,13 @@ Limite : la fusion de sauvegardes JSON conserve les paramètres déjà présents
 - Aucun historique de présence n'est modifié.
 
 Limite : si une ancienne séance n'a pas d'horaire enregistré et que son créneau a été supprimé de l'emploi du temps, le rapport indique « Horaire non disponible ».
+
+
+## V7.3.1 — Partage PDF dans la PWA iOS
+
+- Génération locale des rapports collectifs et individuels d’absences/retards au format PDF (sans CDN ni connexion Internet).
+- Boutons distincts « Partager le PDF » et « Télécharger / Enregistrer le PDF ».
+- Partage natif via `navigator.canShare({ files })` puis `navigator.share({ files, title, text })`, déclenché uniquement par le clic de l’utilisateur.
+- En cas d’indisponibilité, d’échec ou d’annulation, le PDF reste disponible dans la boîte de dialogue pour être enregistré.
+- Aucun changement aux données, filtres, seuils ou critères de sélection des rapports.
+- Le partage natif doit être validé sur un iPhone réel, depuis la PWA installée.

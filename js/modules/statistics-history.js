@@ -153,7 +153,7 @@ const methods = {
       }).join('');
       const title=type==='individual'?'Rapport individuel des absences et retards':'Rapport collectif des absences et retards';
       const html=`<h1>${title}</h1><p><b>Année scolaire :</b> ${this.escapeHtml(this.activeSchoolYear||'')}</p><p><b>Seuil appliqué :</b> plus de 3 absences ou plus de 3 retards, calculés séparément.</p><p><b>Élèves concernés :</b> ${eligible.length}</p>${sections}<style>.student-report{margin:18px 0 26px;page-break-inside:avoid}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #999;padding:7px;text-align:left}th{background:#eee}h2{margin-top:24px}</style>`;
-      this.openPrintReport(`${title} — ${this.activeSchoolYear}`,html);
+      this.openPdfReport(`${title} — ${this.activeSchoolYear}`,html);
     },
 
   async renderHistory() {

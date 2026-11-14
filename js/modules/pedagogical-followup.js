@@ -1,6 +1,7 @@
 /** V7 — module métier : pedagogical-followup. Méthodes conservées et regroupées par domaine. */
 import { AbsenceApp } from '../core/AbsenceApp.js';
 import { db } from '../core/database.js';
+import { createReportPdf } from '../core/pdf-report.js';
 
 const methods = {
   getPracticesDomains() {
@@ -362,7 +363,55 @@ const methods = {
       return `<h2>Pratiques et attitudes en mathématiques</h2>${cards}${p.remarqueGenerale?`<h3>Remarque générale sur les pratiques de travail</h3><p>${esc(p.remarqueGenerale)}</p>`:''}`;
     },
 
+  openPdfReport(title,html){
+    try {
+      const pdfBlob=createReportPdf(html,title);
+      this.showPdfReportActions(title,pdfBlob);
+    } catch(error) {
+      console.error('Erreur de génération PDF :',error);
+      this.showToast('Impossible de générer le PDF. Vos données restent intactes.','error');
+    }
+  },
+
   openPrintReport(title,html){ const w=window.open('','_blank','width=900,height=700'); if(!w){alert('Autorisez les fenêtres pop-up pour imprimer le rapport.');return;} w.document.write(`<html><head><title>${this.escapeHtml(title)}</title><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:35px;line-height:1.5}h1{margin-bottom:4px}h2{border-bottom:1px solid #ddd;padding-bottom:5px}@media print{body{padding:10px}}</style></head><body>${html}<script>window.onload=()=>window.print()<\/script></body></html>`); w.document.close(); },
+
+  showPdfReportActions(title,pdfBlob){
+    // Le Blob reste conservé tant que la boîte de dialogue est ouverte.
+    const previous=document.getElementById('pdf-report-actions');
+    if(previous) previous.remove();
+    const blobUrl=URL.createObjectURL(pdfBlob);
+    const safeTitle=String(title||'Rapport').replace(/[\\/:*?"<>|]+/g,'-').slice(0,100);
+    const fileName=`${safeTitle||'Rapport'}.pdf`;
+    const overlay=document.createElement('div'); overlay.id='pdf-report-actions';
+    overlay.style.cssText='position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:18px;';
+    const panel=document.createElement('div');
+    panel.style.cssText='width:min(440px,100%);background:var(--card-bg,#fff);color:var(--text,#222);border-radius:14px;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.28);';
+    const heading=document.createElement('h2');heading.textContent='Votre PDF est prêt';heading.style.marginTop='0';
+    const description=document.createElement('p');description.textContent='Choisissez comment récupérer ou partager ce rapport.';
+    const status=document.createElement('p');status.setAttribute('role','status');status.style.cssText='font-size:13px;min-height:18px;';
+    const share=document.createElement('button');share.type='button';share.className='btn btn-primary btn-block';share.textContent='Partager le PDF';
+    const save=document.createElement('a');save.className='btn btn-secondary btn-block';save.textContent='Télécharger / Enregistrer le PDF';save.href=blobUrl;save.download=fileName;save.style.cssText='display:block;text-align:center;text-decoration:none;margin-top:10px;';
+    const close=document.createElement('button');close.type='button';close.className='btn btn-secondary btn-block';close.textContent='Fermer';close.style.marginTop='10px';
+    const cleanup=()=>{URL.revokeObjectURL(blobUrl);overlay.remove();};
+    close.addEventListener('click',cleanup);
+    share.addEventListener('click',()=>{
+      let file, sharePromise;
+      try {
+        file=new File([pdfBlob],fileName,{type:'application/pdf',lastModified:Date.now()});
+        if(!navigator.share || !navigator.canShare || !navigator.canShare({files:[file]})){
+          status.textContent='Le partage de fichiers n’est pas disponible ici. Utilisez Télécharger / Enregistrer le PDF.';
+          return;
+        }
+        // Appel immédiat dans le geste utilisateur : indispensable au partage natif iOS.
+        sharePromise=navigator.share({files:[file],title:String(title||'Rapport'),text:'Rapport PDF — Gestion de classe'});
+      } catch(error){status.textContent='Le partage a échoué. Le PDF est conservé : utilisez le bouton Enregistrer.';return;}
+      sharePromise.then(()=>{status.textContent='Partage terminé.';}).catch(error=>{
+        if(error?.name==='AbortError'){status.textContent='Partage annulé. Le PDF est conservé : vous pouvez l’enregistrer.';}
+        else {status.textContent='Le partage a échoué. Le PDF est conservé : utilisez le bouton Enregistrer.';}
+      });
+    });
+    panel.append(heading,description,share,save,status,close);overlay.append(panel);document.body.append(overlay);
+  },
 
   async printClassReport(){ const classes=await db.getAll('classes'), students=await db.getAll('students'), att=await db.getAll('attendance'); const rows=classes.map(c=>{const ss=students.filter(s=>s.classId===c.id&&!s.archived);const aa=att.filter(a=>a.classId===c.id);return `<tr><td>${this.escapeHtml(c.name)}</td><td>${ss.length}</td><td>${aa.filter(a=>a.status==='A').length}</td><td>${aa.filter(a=>a.status==='R').length}</td></tr>`}).join(''); this.openPrintReport(`Rapport de classe — ${this.activeSchoolYear}`,`<h1>Rapport global des classes</h1><p>Année scolaire : <b>${this.activeSchoolYear}</b></p><table border="1" cellspacing="0" cellpadding="8" width="100%"><tr><th>Classe</th><th>Élèves</th><th>Absences</th><th>Retards</th></tr>${rows}</table>`); }
 };
