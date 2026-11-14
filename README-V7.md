@@ -93,3 +93,15 @@ Ajout de règles CSS pour limiter les débordements horizontaux sur les écrans 
 - La catégorie « Contrôle rapide automatique » et ses quatre actions sont créées automatiquement si nécessaire.
 
 Limite : la fusion de sauvegardes JSON conserve les paramètres déjà présents sur l'appareil cible ; elle ne fusionne pas automatiquement les historiques Contrôle rapide de deux appareils.
+
+
+## V7.3.0 — Rapports détaillés des absences et retards
+
+- Ajout dans « Statistiques & Bilans » de deux formats : rapport individuel et rapport collectif.
+- Un élève est inclus si son nombre d'absences est strictement supérieur à 3 OU si son nombre de retards est strictement supérieur à 3 ; les deux seuils sont calculés séparément.
+- Chaque rapport présente le nombre d'absences et de retards ainsi que la liste détaillée des dates, du type d'incident et de l'horaire du cours.
+- Les horaires sont récupérés prioritairement dans les séances enregistrées, puis dans l'emploi du temps si l'horaire historique n'est pas disponible.
+- Le rapport s'ouvre dans une page imprimable ; le navigateur permet de l'enregistrer en PDF.
+- Aucun historique de présence n'est modifié.
+
+Limite : si une ancienne séance n'a pas d'horaire enregistré et que son créneau a été supprimé de l'emploi du temps, le rapport indique « Horaire non disponible ».

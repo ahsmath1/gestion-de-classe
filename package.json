@@ -1,9 +1,9 @@
 {
   "name": "gestion-de-classe-v7-modulaire",
-  "version": "7.2.1",
+  "version": "7.3.0",
   "private": true,
   "type": "module",
-  "description": "Application locale de gestion de classe, V7.2.0 — module Contrôle rapide",
+  "description": "Application locale de gestion de classe, V7.3.0 — rapports détaillés des absences et retards",
   "scripts": {
     "check:syntax": "node --experimental-vm-modules tests/check-modules.js",
     "check:smoke": "node tests/smoke-modules.js",

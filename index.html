@@ -283,6 +283,16 @@
 <div class="stats-top-list" id="stats-top-list"></div>
 <div class="card" style="margin-top:14px;"><h3>🚨 Élèves à surveiller</h3><div id="stats-alert-list"></div></div>
 <div class="action-buttons-row" style="margin-top:10px;"><button class="btn btn-secondary" onclick="app.printClassReport()">📄 Rapport de classe</button></div>
+<div class="card" style="margin-top:14px;">
+  <h3>📄 Rapports des absences et des retards</h3>
+  <p class="help-text">Un élève apparaît si ses absences dépassent 3 ou si ses retards dépassent 3. Les deux seuils sont calculés séparément.</p>
+  <div class="form-row">
+    <div class="form-group"><label for="attendance-report-type">Type de rapport</label><select class="form-control" id="attendance-report-type" onchange="app.updateAttendanceReportControls()"><option value="collective">Collectif</option><option value="individual">Individuel</option></select></div>
+    <div class="form-group"><label for="attendance-report-class">Classe</label><select class="form-control" id="attendance-report-class" onchange="app.updateAttendanceReportStudents()"><option value="ALL">Toutes les classes</option></select></div>
+  </div>
+  <div class="form-group" id="attendance-report-student-wrap" style="display:none;"><label for="attendance-report-student">Élève</label><select class="form-control" id="attendance-report-student"><option value="">Choisir un élève</option></select></div>
+  <button class="btn btn-primary" onclick="app.printAttendanceThresholdReport()">Générer le rapport imprimable / PDF</button>
+</div>
 </section>
 <!-- VIEW 7: HISTORIQUE -->
 <section class="view" id="view-history">

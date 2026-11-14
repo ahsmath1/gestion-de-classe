@@ -4,6 +4,7 @@ import { db } from '../core/database.js';
 
 const methods = {
   async renderStats() {
+      await this.initAttendanceReportControls();
       const classes = await db.getAll('classes');
       const classFilterSelect = document.getElementById('stats-class-filter');
       
@@ -87,6 +88,72 @@ const methods = {
         }
         alerts.sort((x,y)=>(y.ac+y.rc)- (x.ac+x.rc)); alertList.innerHTML=alerts.length?alerts.map(x=>`<div class="manage-item"><div><b>${this.escapeHtml(x.st.nom)} ${this.escapeHtml(x.st.prenom)}</b><small> (${x.st.classId})</small></div><div>${x.ac} A · ${x.rc} R · ${x.score.toFixed(1)}/20</div></div>`).join(''):'<p class="help-text">Aucun élève à surveiller selon les seuils actuels.</p>';
       }
+    },
+
+  async initAttendanceReportControls() {
+      const classSelect=document.getElementById('attendance-report-class');
+      if(!classSelect) return;
+      const current=classSelect.value||'ALL';
+      const classes=await db.getAll('classes');
+      classSelect.innerHTML='<option value="ALL">Toutes les classes</option>'+classes.map(c=>`<option value="${this.escapeHtml(c.id)}">${this.escapeHtml(c.name)}</option>`).join('');
+      classSelect.value=[...classSelect.options].some(o=>o.value===current)?current:'ALL';
+      await this.updateAttendanceReportStudents();
+      this.updateAttendanceReportControls();
+    },
+
+  updateAttendanceReportControls() {
+      const type=document.getElementById('attendance-report-type')?.value||'collective';
+      const wrap=document.getElementById('attendance-report-student-wrap');
+      if(wrap) wrap.style.display=type==='individual'?'block':'none';
+    },
+
+  async updateAttendanceReportStudents() {
+      const select=document.getElementById('attendance-report-student');
+      const classId=document.getElementById('attendance-report-class')?.value||'ALL';
+      if(!select) return;
+      const previous=select.value;
+      const students=(await db.getAll('students')).filter(s=>!s.archived&&(classId==='ALL'||s.classId===classId)).sort((a,b)=>`${a.nom} ${a.prenom}`.localeCompare(`${b.nom} ${b.prenom}`,'fr'));
+      select.innerHTML='<option value="">Choisir un élève</option>'+students.map(s=>`<option value="${this.escapeHtml(s.id)}">${this.escapeHtml(s.nom)} ${this.escapeHtml(s.prenom)} — ${this.escapeHtml(s.classId||'')}</option>`).join('');
+      if(students.some(s=>s.id===previous)) select.value=previous;
+    },
+
+  async printAttendanceThresholdReport() {
+      const type=document.getElementById('attendance-report-type')?.value||'collective';
+      const classId=document.getElementById('attendance-report-class')?.value||'ALL';
+      const studentId=document.getElementById('attendance-report-student')?.value||'';
+      if(type==='individual'&&!studentId){this.showToast('Veuillez choisir un élève.','error');return;}
+      const [attendance,students,timetable,sessions]=await Promise.all([db.getAll('attendance'),db.getAll('students'),db.getAll('timetable'),db.getAll('sessions')]);
+      const [startYear]=String(this.activeSchoolYear||'').split('/').map(Number);
+      const start=startYear?`${startYear}-09-01`:'';
+      const end=startYear?`${startYear+1}-06-30`:'';
+      const activeStudents=students.filter(s=>!s.archived&&(classId==='ALL'||s.classId===classId)&&(type!=='individual'||s.id===studentId));
+      const eligible=activeStudents.map(st=>{
+        const records=attendance.filter(a=>a.studentId===st.id&&(!start||(a.date>=start&&a.date<=end))&&(a.status==='A'||a.status==='R')).sort((a,b)=>a.date.localeCompare(b.date)||String(a.courseId).localeCompare(String(b.courseId)));
+        const absences=records.filter(a=>a.status==='A');
+        const retards=records.filter(a=>a.status==='R');
+        return {student:st,records,absences,retards};
+      }).filter(x=>x.absences.length>3||x.retards.length>3);
+      if(type==='individual'&&!eligible.length){this.showToast('Cet élève n’a pas dépassé le seuil de 3 absences ou de 3 retards.','info');return;}
+      if(type==='collective'&&!eligible.length){this.showToast('Aucun élève n’a dépassé le seuil dans cette sélection.','info');return;}
+      const byClass=new Map();
+      for(const item of eligible){const key=item.student.classId||'Classe non renseignée';if(!byClass.has(key))byClass.set(key,[]);byClass.get(key).push(item);}
+      const eventRows=(records)=>records.map(r=>{
+        const session=sessions.find(x=>x.date===r.date&&x.courseId===r.courseId);
+        const course=timetable.find(c=>c.id===r.courseId);
+        const startTime=session?.startTime||course?.startTime; const endTime=session?.endTime||course?.endTime;
+        const hour=startTime&&endTime?`${startTime} – ${endTime}`:'Horaire non disponible';
+        return `<tr><td>${this.escapeHtml(this.formatDateFR(r.date))}</td><td>${this.escapeHtml(hour)}</td><td>${r.status==='A'?'Absence':'Retard'}</td></tr>`;
+      }).join('');
+      const sections=[...byClass.entries()].map(([className,items])=>{
+        const content=items.sort((a,b)=>`${a.student.nom} ${a.student.prenom}`.localeCompare(`${b.student.nom} ${b.student.prenom}`,'fr')).map(x=>{
+          const name=this.escapeHtml(`${x.student.nom} ${x.student.prenom}`);
+          return `<div class="student-report"><h3>${name}</h3><p><b>Absences :</b> ${x.absences.length} &nbsp; | &nbsp; <b>Retards :</b> ${x.retards.length}</p><table><thead><tr><th>Date</th><th>Heure du cours</th><th>Type</th></tr></thead><tbody>${eventRows(x.records)}</tbody></table></div>`;
+        }).join('');
+        return `<h2>${this.escapeHtml(className)}</h2>${content}`;
+      }).join('');
+      const title=type==='individual'?'Rapport individuel des absences et retards':'Rapport collectif des absences et retards';
+      const html=`<h1>${title}</h1><p><b>Année scolaire :</b> ${this.escapeHtml(this.activeSchoolYear||'')}</p><p><b>Seuil appliqué :</b> plus de 3 absences ou plus de 3 retards, calculés séparément.</p><p><b>Élèves concernés :</b> ${eligible.length}</p>${sections}<style>.student-report{margin:18px 0 26px;page-break-inside:avoid}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #999;padding:7px;text-align:left}th{background:#eee}h2{margin-top:24px}</style>`;
+      this.openPrintReport(`${title} — ${this.activeSchoolYear}`,html);
     },
 
   async renderHistory() {
