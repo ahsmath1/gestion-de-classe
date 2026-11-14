@@ -115,3 +115,13 @@ Limite : si une ancienne séance n'a pas d'horaire enregistré et que son créne
 - En cas d’indisponibilité, d’échec ou d’annulation, le PDF reste disponible dans la boîte de dialogue pour être enregistré.
 - Aucun changement aux données, filtres, seuils ou critères de sélection des rapports.
 - Le partage natif doit être validé sur un iPhone réel, depuis la PWA installée.
+
+
+## V7.3.2 — Prise en charge des noms arabes dans les PDF
+
+- Les rapports contenant des caractères arabes sont rendus avec Canvas dans le navigateur, qui assure la composition des lettres arabes et l'ordre bidirectionnel (RTL).
+- Les pages rendues sont intégrées au PDF sous forme d'images haute résolution (2×), ce qui évite le remplacement des glyphes arabes par des points d'interrogation.
+- Les rapports sans caractères arabes conservent le générateur PDF texte existant.
+- Aucun changement n'est apporté aux données des élèves, au contenu des rapports ou à leur logique de génération.
+- Le rendu arabe nécessite un navigateur disposant de Canvas et d'une police système arabe, comme Safari sur iPhone.
+- Les pages PDF contenant de l'arabe sont des images : le texte arabe n'est pas sélectionnable ni indexable dans ces pages.

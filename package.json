@@ -1,9 +1,9 @@
 {
   "name": "gestion-de-classe-v7-modulaire",
-  "version": "7.3.1",
+  "version": "7.3.2",
   "private": true,
   "type": "module",
-  "description": "Application locale de gestion de classe, V7.3.1 — partage PDF iOS des absences et retards",
+  "description": "Application locale de gestion de classe, V7.3.2 — partage PDF iOS et prise en charge des noms arabes",
   "scripts": {
     "check:syntax": "node --experimental-vm-modules tests/check-modules.js",
     "check:smoke": "node tests/smoke-modules.js",
