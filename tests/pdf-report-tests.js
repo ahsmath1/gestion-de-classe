@@ -34,21 +34,27 @@ assert.equal(ending,'%%EOF','Le fichier doit avoir une fin PDF valide.');
 // Vérifie le chemin arabe : rendu via Canvas (shaping/bidi natifs du navigateur),
 // puis intégration des pages comme images dans le PDF.
 let sawRtl = false;
+const arabicDrawCalls = [];
 const previousDocument = globalThis.document;
 globalThis.document = { createElement(tag) {
   assert.equal(tag, 'canvas');
   const context = { scale(){}, fillRect(){}, save(){}, restore(){}, beginPath(){}, moveTo(){}, lineTo(){}, stroke(){},
-    fillText(value){ if(/[\u0600-\u06FF]/.test(value)) sawRtl = true; },
+    fillText(value,x,y){ arabicDrawCalls.push({value:String(value),x,y}); if(/[\u0600-\u06FF]/.test(value)) sawRtl = true; },
     set fillStyle(v){}, set strokeStyle(v){}, set lineWidth(v){}, set font(v){}, set direction(v){ if(v==='rtl') sawRtl = true; }, set textAlign(v){} };
   return { width:0, height:0, getContext(){return context;}, toDataURL(){return 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAACAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD7LooooA//2Q==';} };
 }};
-const arabicBlob = createReportPdf('<h1>تقرير الغياب والتأخر</h1><p>اسم التلميذ: محمد العلوي</p>', 'تقرير');
+const arabicBlob = createReportPdf('<h1>تقرير الغياب والتأخر</h1><p>السنة الدراسية : 2026/2027</p><p>التلاميذ المعنيون : 11</p><h2>الكلال محمد</h2><table><tr><th>Date</th><th>Heure</th><th>Type</th></tr><tr><td>28/10/2026</td><td>15:00 – 16:00</td><td>Absence</td></tr></table>', 'تقرير');
 const arabicBytes = new Uint8Array(await arabicBlob.arrayBuffer());
 const arabicPdf = new TextDecoder('latin1').decode(arabicBytes);
 assert.match(arabicPdf, /\/DCTDecode/, 'Le PDF arabe doit intégrer le rendu graphique des caractères.');
 assert.match(arabicPdf, /PDF-ARABIC-RASTER/, 'Le chemin de rendu arabe doit être utilisé.');
 assert.doesNotMatch(arabicPdf, /Helvetica/, 'Les pages arabes ne doivent pas utiliser les polices PDF standard non Unicode.');
 assert.ok(sawRtl, 'Le rendu Canvas doit activer la direction RTL pour l’arabe.');
+const titleY = arabicDrawCalls.find(x=>x.value.includes('تقرير الغياب'))?.y;
+const schoolY = arabicDrawCalls.find(x=>x.value.includes('2026/2027'))?.y;
+const countY = arabicDrawCalls.find(x=>x.value.includes('11'))?.y;
+const tableHeaderY = arabicDrawCalls.find(x=>x.value==='Date')?.y;
+assert.ok(titleY < schoolY && schoolY < countY && countY < tableHeaderY, 'Le titre, les métadonnées et le tableau doivent être dessinés dans l’ordre vertical, sans chevauchement.');
 if (previousDocument === undefined) delete globalThis.document; else globalThis.document = previousDocument;
 
 const root = new URL('../', import.meta.url);
@@ -63,5 +69,5 @@ assert.match(followup, /openPdfReport\(title,html\)/, 'Le flux PDF dédié doit 
 assert.doesNotMatch(stats, /window\.open\(/, 'Le rapport des absences et retards ne doit pas ouvrir de fenêtre.');
 assert.match(stats, /this\.openPdfReport\(/, 'Le rapport d’absences/retards doit utiliser le flux PDF natif.');
 assert.match(sw, /js\/core\/pdf-report\.js/, 'Le générateur doit être précaché pour le mode hors ligne.');
-assert.match(sw, /v7\.3\.2/, 'Le nom du cache doit être renouvelé.');
-console.log('Tests PDF V7.3.2 réussis : Blob PDF valide, File, canShare, share, secours, absence de popup sur ce rapport et cache offline.');
+assert.match(sw, /v7\.3\.3/, 'Le nom du cache doit être renouvelé.');
+console.log('Tests PDF V7.3.3 réussis : Blob PDF valide, File, canShare, share, secours, absence de popup sur ce rapport et cache offline.');

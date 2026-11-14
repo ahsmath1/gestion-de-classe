@@ -1,5 +1,5 @@
 {
-  "README-V7.md": "67b0b42b5f0b975d9e13b58e9ed0b46ce5bfa92ec12cae8812034e68cb65579d",
+  "README-V7.md": "ab926ad83ae387ca69898663681943cbe42012287560c0f1ce4ead63932f5663",
   "css/style.css": "062fd62bbd71c3146d27c36011384c1f9536bc45eb38d2d9d86e6cec940ead15",
   "icons/icon-192.png": "8dfd603f0da070e053988d2621785a58ca00505ebd3947a62b8fa90a9024a42d",
   "icons/icon-512.png": "d7b991bf0f649f21f05627bf121fd934e4c75ebdafe582c1160b9e34ed65dbee",
@@ -7,7 +7,7 @@
   "js/app.js": "a422cde7efb7676f9cd12e4ce10cf74839bf6818f6130284711ed9035f48e7e5",
   "js/core/AbsenceApp.js": "5b61219c0d4a28fe89f24654ca9d760e1985fa2f8bb270b4b9f80a9fdbe487cf",
   "js/core/database.js": "2113cc345e8ab2fbab1ec81450d9ef7d2ed4b66384c9bca55e55f1c691f87afa",
-  "js/core/pdf-report.js": "a73a04504eb1a3b35d10a9f976fa44d894ee2fcc352189ebfdba3dfced8baaa5",
+  "js/core/pdf-report.js": "d1442ef263eae4a457500d547b5aac4f4a142e2e5d5238cbaba0b2db49d860cd",
   "js/extensions/collective-activity.js": "d17a430da723913873f930a172f7f8d853b074cfdd78ed97508c433bb302a7ea",
   "js/extensions/v47-enhancements.js": "7a2f6ee6109139d41806c916da5ed68dabe88abe338e05897b5c690054b616e1",
   "js/extensions/v50-initialization.js": "0257de3acd59c926d6b8a3d94214ae807cf397757777231f73a60f9dd781dafb",
@@ -26,11 +26,11 @@
   "js/modules/students-classes.js": "b3d524c68d4a9d8a5ec0556f1138c027ff295719aa7651e8b52adeb556227fcc",
   "js/modules/ui-navigation.js": "8eb56f9dbd50132cb9286861938f6741d112b5efc326c82c163f0b62ea7a77ba",
   "manifest.json": "9f8330b184f7eaaacfc72be913046567233d443d4e34d1daf0784c2c51b36c93",
-  "package.json": "ff7ea0a6dfc4cf3df5b083127526b1e74829c8210b710bae30e3888bdab558e6",
-  "service-worker.js": "4ec2e10e0753ac84b150b0adce9c98b3653ec9ebace4ec3b387792984fa0df09",
+  "package.json": "ccc05ac90621ecc83cf67b886899777e89f9e6f470ba33fa283ee01cbdf047e2",
+  "service-worker.js": "51cf0b5bc519e3200e70991961e80e577d748fed770a0efcfe748f785475d0a8",
   "start.bat": "3b7aef1f8e95c608ede327ea8f066df0ba92e692554fdf900b7c4ea5204e5181",
   "tests/check-modules.js": "1528fb3d5215b34cd6823b1d95b07038f9c141defeff51394b7ecdb93d0f63f6",
   "tests/expected-methods.json": "955fe97a1a10eb88cbb40822ed7967edbc838fa88c6dd1969622d684e4703c9f",
-  "tests/pdf-report-tests.js": "f9670ccf6061fec2dfebb6d6ea81b16b4a30dc0ceacb6da5cdf5affc118f9507",
+  "tests/pdf-report-tests.js": "17de741479bc73d6c29f7a09ae87ebb1ae0b79df2ccfb74fd4951e13a54f6769",
   "tests/smoke-modules.js": "dc5039725f26d45c7b4ed01e9c9a95530dce9f3fe9b7257659fa4012a984a6c2"
 }

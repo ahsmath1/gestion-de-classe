@@ -51,16 +51,17 @@ function createArabicRasterPdf(root, title) {
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, PAGE_W, PAGE_H);
     ctx.strokeStyle = '#777'; ctx.lineWidth = 0.65;
     ctx.fillStyle = '#111';
-    y = PAGE_H - TOP;
+    // Coordonnées Canvas : origine en haut à gauche (même repère pour tout le document).
+    y = TOP;
   };
   const savePage = () => { if (canvas) pages.push(canvas); };
   const newPage = () => { savePage(); startPage(); };
-  const ensure = height => { if (y - height < BOTTOM) newPage(); };
+  const ensure = height => { if (y + height > PAGE_H - BOTTOM) newPage(); };
   const drawText = (value, size=10, bold=false, indent=0, xOverride=null, yOverride=null) => {
     const str = String(value);
     const max = Math.max(28, Math.floor((PAGE_W-LEFT-RIGHT-indent)/(size*.51)));
     const lines = wrap(str, max);
-    ensure(lines.length*(size+4)+4);
+    ensure(lines.length*(size+4)+7);
     for (const line of lines) {
       const rtl = containsArabic(line);
       ctx.save();
@@ -69,12 +70,12 @@ function createArabicRasterPdf(root, title) {
       ctx.textAlign = rtl ? 'right' : 'left';
       ctx.fillStyle = '#111';
       const x = xOverride === null ? (rtl ? PAGE_W-RIGHT-indent : LEFT+indent) : xOverride;
-      const yy = yOverride === null ? y : yOverride;
+      const yy = yOverride === null ? y + size : yOverride;
       ctx.fillText(line, x, yy);
       ctx.restore();
-      if (yOverride === null) y -= size+4;
+      if (yOverride === null) y += size+4;
     }
-    if (yOverride === null) y -= 3;
+    if (yOverride === null) y += 3;
   };
   const drawTable = el => {
     const rows = [...el.querySelectorAll('tr')].map(tr => [...tr.children].map(cleanText)).filter(r => r.length);
@@ -87,38 +88,38 @@ function createArabicRasterPdf(root, title) {
       const lineCount = Math.max(...cellLines.map(a=>a.length));
       const rh = Math.max(24,lineCount*12+10);
       ensure(rh+2);
-      if (y-rh < BOTTOM) newPage();
-      const top=y, bottom=y-rh;
-      if (ri===0) { ctx.fillStyle='#ebebeb'; ctx.fillRect(x0,PAGE_H-top,total,rh); }
+      if (y + rh > PAGE_H - BOTTOM) newPage();
+      const top=y, bottom=y+rh;
+      if (ri===0) { ctx.fillStyle='#ebebeb'; ctx.fillRect(x0,top,total,rh); }
       ctx.strokeStyle='#777'; ctx.lineWidth=.65;
-      ctx.beginPath(); ctx.moveTo(x0,PAGE_H-top); ctx.lineTo(x0+total,PAGE_H-top); ctx.moveTo(x0,PAGE_H-bottom); ctx.lineTo(x0+total,PAGE_H-bottom); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x0,top); ctx.lineTo(x0+total,top); ctx.moveTo(x0,bottom); ctx.lineTo(x0+total,bottom); ctx.stroke();
       let x=x0;
       for(let c=0;c<cols;c++){
-        ctx.beginPath();ctx.moveTo(x,PAGE_H-top);ctx.lineTo(x,PAGE_H-bottom);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();
         const lines=cellLines[c]||[''];
         lines.forEach((line,j)=>{
           const rtl=containsArabic(line);ctx.save();ctx.font=`${ri===0?'700':'400'} 9px Arial, sans-serif`;ctx.direction=rtl?'rtl':'ltr';ctx.textAlign=rtl?'right':'left';ctx.fillStyle='#111';
-          ctx.fillText(line,rtl?x+widths[c]-6:x+6,PAGE_H-(top-14-j*12));ctx.restore();
+          ctx.fillText(line,rtl?x+widths[c]-6:x+6,top+14+j*12);ctx.restore();
         });
         x+=widths[c];
       }
-      ctx.beginPath();ctx.moveTo(x,PAGE_H-top);ctx.lineTo(x,PAGE_H-bottom);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();
       y=bottom;
     });
-    y-=10;
+    y+=10;
   };
   const visit = node => {
     if(node.nodeType!==1)return;
     const tag=node.tagName.toLowerCase();
     if(['style','script'].includes(tag))return;
     if(tag==='table'){drawTable(node);return;}
-    if(tag==='h1'){y-=5;drawText(cleanText(node),17,true);y-=5;return;}
-    if(tag==='h2'){ensure(28);y-=4;ctx.beginPath();ctx.moveTo(LEFT,PAGE_H-(y+3));ctx.lineTo(PAGE_W-RIGHT,PAGE_H-(y+3));ctx.stroke();drawText(cleanText(node),13,true);return;}
+    if(tag==='h1'){y+=5;drawText(cleanText(node),17,true);y+=5;return;}
+    if(tag==='h2'){ensure(28);y+=4;ctx.beginPath();ctx.moveTo(LEFT,y);ctx.lineTo(PAGE_W-RIGHT,y);ctx.stroke();drawText(cleanText(node),13,true);return;}
     if(tag==='h3'){drawText(cleanText(node),11,true);return;}
     if(tag==='p'){drawText(cleanText(node),10,false);return;}
     if(tag==='li'){drawText('• '+cleanText(node),10,false,10);return;}
-    if(tag==='br'){y-=12;return;}
-    if(tag==='div'&&node.classList.contains('student-report'))y-=5;
+    if(tag==='br'){y+=12;return;}
+    if(tag==='div'&&node.classList.contains('student-report'))y+=5;
     [...node.children].forEach(visit);
   };
   startPage();
@@ -192,7 +193,7 @@ export function createReportPdf(html, title='Rapport') {
       }
       ops.push(`${x} ${top} m ${x} ${bottom} l S`); y=bottom;
     });
-    y-=10;
+    y+=10;
   };
   const visit=(node)=>{
     if(node.nodeType!==1)return;

@@ -125,3 +125,12 @@ Limite : si une ancienne séance n'a pas d'horaire enregistré et que son créne
 - Aucun changement n'est apporté aux données des élèves, au contenu des rapports ou à leur logique de génération.
 - Le rendu arabe nécessite un navigateur disposant de Canvas et d'une police système arabe, comme Safari sur iPhone.
 - Les pages PDF contenant de l'arabe sont des images : le texte arabe n'est pas sélectionnable ni indexable dans ces pages.
+
+
+## V7.3.3 — Correction de la mise en page des PDF arabes
+
+- Correction du repère vertical du rendu Canvas : tous les éléments sont désormais dessinés dans le même système de coordonnées, de haut en bas.
+- Le titre, les informations générales, les noms des élèves et les tableaux suivent à nouveau l'ordre du document HTML.
+- Les tableaux ne sont plus dessinés en haut de page indépendamment des paragraphes ; les chevauchements observés sont corrigés.
+- Conservation de la composition arabe/RTL et du PDF image pour les rapports contenant de l'arabe.
+- Aucun changement aux données, aux critères des rapports, à leur contenu ou au partage natif iOS.
