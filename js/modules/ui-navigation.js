@@ -82,6 +82,7 @@ const methods = {
       if (viewId === 'view-timetable') this.renderTimetableEditor();
       if (viewId === 'view-calendar') { this.renderCalendarView(); this.initClassEventsJournalFilters(); }
       if (viewId === 'view-activities') this.renderActivitiesView();
+      if (viewId === 'view-evaluations') this.renderEvaluationsView();
       if (viewId === 'view-student-detail') this.renderStudentActivityDetail(this.activityStudentId);
     },
 

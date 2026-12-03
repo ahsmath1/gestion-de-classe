@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>Gestion de classe — V7 modulaire</title>
+<title>Gestion de classe — V7.4</title>
 <link href="manifest.json" rel="manifest"/>
 <meta content="#2563eb" name="theme-color"/>
 <link href="css/style.css" rel="stylesheet"/>
@@ -13,7 +13,7 @@
 <!-- Top Navigation Header -->
 <header class="app-header">
 <div class="header-content">
-<h1 class="logo-text" id="btn-home-logo">📚 <span id="app-name-display">Gestion de classe</span> <span class="year-badge" id="app-year-display">2026/2027 · V7.1</span></h1>
+<h1 class="logo-text" id="btn-home-logo">📚 <span id="app-name-display">Gestion de classe</span> <span class="year-badge" id="app-year-display">2026/2027 · V7.4</span></h1>
 <div class="header-actions"><select aria-label="Année scolaire" class="school-year-selector" id="school-year-selector" onchange="app.switchSchoolYear(this.value)"><option value="2026/2027">2026/2027</option></select><button class="icon-btn" title="Nouvelle année scolaire" onclick="app.createSchoolYear()">➕</button><button class="icon-btn" id="global-search-btn" title="Recherche globale" aria-label="Recherche globale">🔎</button><button class="icon-btn" id="express-call-btn" title="Appel express" aria-label="Appel express">⚡</button><select aria-label="Langue" class="language-selector" id="language-selector"><option value="fr">🇫🇷 Français</option><option value="ar">🇲🇦 العربية</option></select>
 <span class="save-indicator" id="save-indicator">✓ Enregistré</span>
 <button aria-label="Changer de thème" class="icon-btn" id="theme-toggle">🌙</button>
@@ -60,6 +60,7 @@
 <span class="dash-title">Statistiques</span>
 <span class="dash-sub" data-i18n="statsSub">Bilans et classements</span>
 </button>
+<button class="dash-btn" onclick="app.navigateTo('view-evaluations')"><span class="dash-icon">📝</span><span class="dash-title">Évaluations</span><span class="dash-sub">Contrôles, notes et moyennes</span></button>
 <button class="dash-btn" onclick="app.navigateTo('view-history')">
 <span class="dash-icon">📋</span>
 <span class="dash-title" data-i18n="activityHistory">Historique</span>
@@ -91,6 +92,18 @@
   <div class="card dashboard-today-summary" id="dashboard-today-summary"></div>
   <div class="card dashboard-alerts" id="dashboard-alerts"></div>
 </div>
+</section>
+<section class="view" id="view-evaluations">
+  <div class="view-header"><button class="btn-back" onclick="app.navigateTo('view-home')">← Accueil</button><h2>📝 Évaluations et moyennes</h2></div>
+  <div class="card">
+    <div class="form-row"><div class="form-group"><label for="eval-class">Classe</label><select id="eval-class" class="form-control" onchange="app.evaluationClassChanged()"></select></div><div class="form-group"><label for="eval-select">Évaluation</label><select id="eval-select" class="form-control" onchange="app.renderEvaluationEntry()"></select></div></div>
+    <div class="form-row"><div class="form-group"><label for="eval-title">Intitulé</label><input id="eval-title" class="form-control" maxlength="80" placeholder="Ex. Contrôle 1 / Devoir 1"></div><div class="form-group"><label for="eval-category">Catégorie</label><input id="eval-category" class="form-control" maxlength="50" value="Contrôles périodiques" placeholder="Ex. Devoirs"></div></div>
+    <div class="form-row"><div class="form-group"><label for="eval-semester">Semestre</label><select id="eval-semester" class="form-control"><option value="1">Semestre 1</option><option value="2">Semestre 2</option></select></div><div class="form-group"><label for="eval-period">Période</label><select id="eval-period" class="form-control"><option value="1">Période 1</option><option value="2">Période 2</option><option value="3">Période 3</option><option value="4">Période 4</option><option value="5">Période 5</option></select></div><div class="form-group"><label for="eval-max">Barème</label><input id="eval-max" class="form-control" type="number" min="0.1" step="0.1" value="20"></div><div class="form-group"><label for="eval-coeff">Coefficient</label><input id="eval-coeff" class="form-control" type="number" min="0.1" step="0.1" value="1"></div></div>
+    <div class="action-buttons-row"><button class="btn btn-primary" onclick="app.createEvaluation()">＋ Créer l’évaluation</button><button class="btn btn-secondary" onclick="app.seedPeriodicEvaluations()">Préparer C1 à C5</button><button class="btn btn-secondary" onclick="app.downloadEvaluationTemplate()">Modèle CSV de la classe</button><label class="btn btn-secondary" for="eval-import-file">Importer CSV</label><input id="eval-import-file" type="file" accept=".csv,.txt" hidden onchange="app.previewEvaluationImport(this)"></div>
+  </div>
+  <div class="card"><h3 id="eval-entry-title">Saisie collective</h3><div id="eval-indicators" class="dashboard-overview-grid"></div><div class="table-scroll"><table class="data-table"><thead><tr><th>N°</th><th>Élève</th><th>Note</th><th>Statut</th></tr></thead><tbody id="eval-entry-body"></tbody></table></div><p class="help-text" id="eval-save-state" aria-live="polite">Les notes vides restent non renseignées. Enregistrement automatique.</p></div>
+  <div class="card"><h3>Résultats et moyennes</h3><div class="action-buttons-row"><label>Mode de calcul <select id="eval-calc-mode" class="form-control" onchange="app.saveEvaluationSettings()"><option value="coefficient">Coefficients</option><option value="weight">Pondérations (coefficients proportionnels)</option></select></label><label>Moyenne annuelle <select id="eval-annual-mode" class="form-control" onchange="app.saveEvaluationSettings()"><option value="semesters">Moyenne des semestres</option><option value="evaluations">Toutes les évaluations sélectionnées</option></select></label><label>Seuil de réussite <input id="eval-pass-threshold" class="form-control" type="number" min="0" max="20" step="0.5" value="10" onchange="app.saveEvaluationSettings()"></label><button class="btn btn-secondary" onclick="app.exportEvaluationResults()">Exporter CSV</button><button class="btn btn-secondary" onclick="app.printEvaluationResults()">Imprimer / PDF</button></div><div id="eval-results"></div></div>
+  <div class="card hidden" id="eval-import-preview"></div>
 </section>
 <!-- VIEW 2: MES COURS DU JOUR -->
 <section class="view" id="view-today">

@@ -13,6 +13,7 @@ import './modules/quick-check.js';
 import './modules/calendar-journal.js';
 import './modules/activities.js';
 import './modules/statistics-history.js';
+import './modules/evaluations.js';
 import './extensions/v47-enhancements.js';
 import './extensions/v50-initialization.js';
 import './extensions/v51-activity-settings.js';

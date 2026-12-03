@@ -134,3 +134,18 @@ Limite : si une ancienne séance n'a pas d'horaire enregistré et que son créne
 - Les tableaux ne sont plus dessinés en haut de page indépendamment des paragraphes ; les chevauchements observés sont corrigés.
 - Conservation de la composition arabe/RTL et du PDF image pour les rapports contenant de l'arabe.
 - Aucun changement aux données, aux critères des rapports, à leur contenu ou au partage natif iOS.
+
+## V7.4 — Évaluations et moyennes
+
+- Ajout d'une rubrique Évaluations construite comme un registre générique d'évaluations : intitulé, catégorie, classe, année scolaire, semestre, période, barème, coefficient et notes par élève.
+- Initialisation idempotente des cinq contrôles périodiques par classe; barème fixe à 20 pour ces contrôles.
+- Saisie collective sauvegardée dans IndexedDB, notes décimales avec virgule ou point, navigation clavier, statuts distincts pour absences et dispense, notes vides exclues des calculs.
+- Notes hors barème refusées; résultats normalisés sur 20 à la volée. Moyennes semestrielles pondérées par coefficient et choix de calcul annuel par semestres ou par évaluations.
+- Import CSV avec aperçu sans écriture préalable, correspondance par identifiant stable ou couple nom/prénom non ambigu, gestion des notes déjà présentes et sauvegarde de sécurité avant remplacement.
+- Modèle CSV de classe, export CSV des résultats, impression via le flux d'impression existant.
+- Nouveaux magasins IndexedDB dédiés aux évaluations et résultats; intégration aux sauvegardes JSON, restaurations, archives annuelles et fusions.
+- La mise à niveau IndexedDB crée les magasins sans toucher aux magasins existants. Le cache hors ligne est renouvelé.
+
+Limites de cette édition : import Excel .xlsx non livré (CSV UTF-8 disponible); pas de liaison directe aux notes du module Activités; pas encore de formulaire pour modifier/archiver une évaluation existante, de graphique/statistiques détaillées, de pondérations en pourcentage configurables séparément, ni de traduction arabe complète de la nouvelle rubrique. L'impression peut être enregistrée en PDF par le navigateur; génération PDF dédiée avec partage natif iOS non ajoutée pour les évaluations. La validation fonctionnelle complète dans navigateur et sur iPhone reste à faire.
+
+Vérifications automatisées : syntaxe des 22 fichiers ES modules, smoke test du démarrage et test PDF existant exécutés avec succès.

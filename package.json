@@ -1,9 +1,9 @@
 {
   "name": "gestion-de-classe-v7-modulaire",
-  "version": "7.3.3",
+  "version": "7.4.0",
   "private": true,
   "type": "module",
-  "description": "Application locale de gestion de classe, V7.3.3 — partage PDF iOS et correction de la mise en page arabe",
+  "description": "Application locale de gestion de classe, V7.4 — évaluations et moyennes",
   "scripts": {
     "check:syntax": "node --experimental-vm-modules tests/check-modules.js",
     "check:smoke": "node tests/smoke-modules.js",
