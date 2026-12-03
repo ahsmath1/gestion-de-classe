@@ -14,6 +14,7 @@ if (missing.length) throw new Error('Méthodes absentes : ' + missing.join(', ')
 if (app.getTodayISO().length !== 10) throw new Error('getTodayISO ne renvoie pas une date ISO.');
 if (typeof app.setAllPresent !== 'function') throw new Error('Action collective manquante.');
 if (typeof app.applyBulkActivityAction !== 'function') throw new Error('Action collective des activités manquante.');
+for (const name of ['renderEvaluationsView','seedPeriodicEvaluations','commitEvaluationImport','undoEvaluationImport','linkActivityScores','exportEvaluationXlsx','shareEvaluationPdf','renderStudentEvaluationProfile']) if (typeof app[name] !== 'function') throw new Error(`Fonction d’évaluation absente : ${name}`);
 if (globalThis.__v7Init == null) throw new Error('Le démarrage DOMContentLoaded n’est pas enregistré.');
 if (curriculum['2AC']?.length !== 5 || curriculum['3AC']?.length !== 5) throw new Error('Programmation : les 5 périodes 2AC et 3AC doivent être présentes.');
 const sample = curriculum['2AC'][0].lessons[0].tasks[0];

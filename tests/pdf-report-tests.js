@@ -69,5 +69,5 @@ assert.match(followup, /openPdfReport\(title,html\)/, 'Le flux PDF dédié doit 
 assert.doesNotMatch(stats, /window\.open\(/, 'Le rapport des absences et retards ne doit pas ouvrir de fenêtre.');
 assert.match(stats, /this\.openPdfReport\(/, 'Le rapport d’absences/retards doit utiliser le flux PDF natif.');
 assert.match(sw, /js\/core\/pdf-report\.js/, 'Le générateur doit être précaché pour le mode hors ligne.');
-assert.match(sw, /v7\.4-evaluations/, 'Le nom du cache doit être renouvelé pour les évaluations.');
+assert.match(sw, /v7\.5-evaluations-import-export/, 'Le nom du cache doit être renouvelé pour les évaluations.');
 console.log('Tests PDF réussis : Blob PDF valide, File, canShare, share, secours, absence de popup sur ce rapport et cache offline.');

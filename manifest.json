@@ -1,7 +1,7 @@
 {
   "name": "Gestion de classe",
   "short_name": "Gestion de classe",
-  "description": "Gestion de classe — présence, suivi pédagogique, comportement et rapports, hors connexion",
+  "description": "Gestion de classe — présence, évaluations, suivi pédagogique et rapports, hors connexion",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

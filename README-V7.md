@@ -135,17 +135,18 @@ Limite : si une ancienne séance n'a pas d'horaire enregistré et que son créne
 - Conservation de la composition arabe/RTL et du PDF image pour les rapports contenant de l'arabe.
 - Aucun changement aux données, aux critères des rapports, à leur contenu ou au partage natif iOS.
 
-## V7.4 — Évaluations et moyennes
+## V7.5 — Évaluations, imports et analyse
 
-- Ajout d'une rubrique Évaluations construite comme un registre générique d'évaluations : intitulé, catégorie, classe, année scolaire, semestre, période, barème, coefficient et notes par élève.
-- Initialisation idempotente des cinq contrôles périodiques par classe; barème fixe à 20 pour ces contrôles.
-- Saisie collective sauvegardée dans IndexedDB, notes décimales avec virgule ou point, navigation clavier, statuts distincts pour absences et dispense, notes vides exclues des calculs.
-- Notes hors barème refusées; résultats normalisés sur 20 à la volée. Moyennes semestrielles pondérées par coefficient et choix de calcul annuel par semestres ou par évaluations.
-- Import CSV avec aperçu sans écriture préalable, correspondance par identifiant stable ou couple nom/prénom non ambigu, gestion des notes déjà présentes et sauvegarde de sécurité avant remplacement.
-- Modèle CSV de classe, export CSV des résultats, impression via le flux d'impression existant.
-- Nouveaux magasins IndexedDB dédiés aux évaluations et résultats; intégration aux sauvegardes JSON, restaurations, archives annuelles et fusions.
-- La mise à niveau IndexedDB crée les magasins sans toucher aux magasins existants. Le cache hors ligne est renouvelé.
+- Le module est organisé autour d'évaluations génériques, de catégories, de coefficients et d'une configuration annuelle propre à chaque classe.
+- C1 à C5 sont initialisés de façon idempotente pour chaque classe visitée, avec un barème fixe de 20. Les évaluations personnalisées acceptent un barème libre et sont normalisées sur 20.
+- Saisie collective et hors ligne, notes décimales, statuts d'absence/dispense indépendants, contrôles de barème, sauvegarde immédiate et calculs sans transformer les cellules vides en zéro.
+- Modes coefficient ou pondération; en mode pondération, l'application signale une configuration non définitive si chaque semestre n'atteint pas 100 %. Le calcul annuel peut porter sur les semestres ou sur les évaluations retenues.
+- Import Excel `.xlsx` (première feuille) et CSV, correspondance de colonnes configurable, correspondance par identifiant ou nom/prénom non ambigu, aperçu, validation des lignes, confirmation des remplacements et action d'annulation du dernier import.
+- Liaison en lecture seule à la note courante du module Activités; aucune note source n'est recopiée.
+- Modification et archivage sans effacer les notes, résultats individuels dans la fiche élève, statistiques de réussite, alertes et graphique d'évolution.
+- Modèles CSV/Excel, exports CSV/Excel, impression et partage PDF natif. Le nouveau module applique RTL et une traduction arabe des principaux contrôles et libellés.
+- IndexedDB passe à la version 11. Les magasins d'évaluations, résultats et historique d'import sont compris dans les sauvegardes, fusions et archives annuelles. Le nouveau cache hors ligne précache également le moteur de calcul.
 
-Limites de cette édition : import Excel .xlsx non livré (CSV UTF-8 disponible); pas de liaison directe aux notes du module Activités; pas encore de formulaire pour modifier/archiver une évaluation existante, de graphique/statistiques détaillées, de pondérations en pourcentage configurables séparément, ni de traduction arabe complète de la nouvelle rubrique. L'impression peut être enregistrée en PDF par le navigateur; génération PDF dédiée avec partage natif iOS non ajoutée pour les évaluations. La validation fonctionnelle complète dans navigateur et sur iPhone reste à faire.
+### Vérifications
 
-Vérifications automatisées : syntaxe des 22 fichiers ES modules, smoke test du démarrage et test PDF existant exécutés avec succès.
+Les tests exécutés couvrent la syntaxe ES modules, le démarrage, les rapports PDF, la validation/normalisation des notes, les moyennes provisoires, les pondérations et la structure ZIP du classeur généré. Les essais de navigation et de saisie dans un navigateur et sur un véritable iPhone PWA restent nécessaires avant le déploiement de production.

@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { EvaluationService as E } from '../js/core/EvaluationService.js';
+import { buildStoredZip } from '../js/modules/evaluations.js';
+import { AbsenceApp } from '../js/core/AbsenceApp.js';
+
+assert.equal(E.parseScore('12,5'), 12.5);
+assert.equal(E.parseScore(''), null);
+assert.equal(E.validateScore('0', 20).valid, true);
+assert.equal(E.validateScore('20', 20).valid, true);
+assert.equal(E.validateScore('-0.1', 20).valid, false);
+assert.equal(E.validateScore('20.1', 20).valid, false);
+assert.equal(E.normalize(8, 10), 16);
+assert.deepEqual(E.average([{score:12,coefficient:2},{score:null,coefficient:1}]), {value:12,state:'PROVISIONAL',entered:1,total:2,blocked:false});
+assert.equal(E.average([{score:12,coefficient:2},{score:16,coefficient:2}]).value, 14);
+assert.equal(E.average([{score:null,status:'ABSENT',coefficient:1}]).state, 'NOT_CALCULABLE');
+assert.equal(E.percentageWeightsValid([{semester:1,includedInAverage:true,coefficient:40},{semester:1,includedInAverage:true,coefficient:60},{semester:2,includedInAverage:true,coefficient:100}]), true);
+assert.equal(E.percentageWeightsValid([{semester:1,includedInAverage:true,coefficient:40},{semester:2,includedInAverage:true,coefficient:100}]), false);
+const xlsx = new Uint8Array(await buildStoredZip({'xl/worksheets/sheet1.xml':'<worksheet/>'}).arrayBuffer());
+assert.equal(new DataView(xlsx.buffer).getUint32(0,true), 0x04034b50, 'Le générateur produit une archive ZIP XLSX.');
+assert.ok(xlsx.some((_,i)=>i<xlsx.length-4&&new DataView(xlsx.buffer).getUint32(i,true)===0x02014b50), 'L’archive contient un répertoire central ZIP.');
+const workbook = new Uint8Array(await AbsenceApp.prototype.makeEvaluationXlsx.call({}, [['Élève','C1'],['Ahmed','14,5']]).arrayBuffer());
+assert.equal(new DataView(workbook.buffer).getUint32(0,true), 0x04034b50);
+assert.ok(new TextDecoder().decode(workbook).includes('xl/workbook.xml'), 'Le classeur contient les composants Open XML attendus.');
+console.log('Tests du moteur d’évaluation réussis : validation, normalisation, calcul provisoire et pondérations.');

@@ -10,7 +10,7 @@ const methods = {
         attendance: await db.getAll('attendance'), calendar: await db.getAll('calendar'), sessions: await db.getAll('sessions'),
         activityCategories: await db.getAll('activityCategories'), activityActions: await db.getAll('activityActions'), activityEvents: await db.getAll('activityEvents'),
         classReminders: await db.getAll('classReminders'), classEvents: await db.getAll('classEvents'),
-        evaluations: await db.getAll('evaluations'), evaluationResults: await db.getAll('evaluationResults')
+        evaluations: await db.getAll('evaluations'), evaluationResults: await db.getAll('evaluationResults'), evaluationImports: await db.getAll('evaluationImports')
       };
       if (includeSettings) {
         const settings = await db.getAll('settings');
@@ -26,7 +26,7 @@ const methods = {
     },
 
   async clearYearData() {
-      for (const store of ['classes','students','timetable','attendance','calendar','sessions','activityCategories','activityActions','activityEvents','classReminders','classEvents','evaluations','evaluationResults']) {
+      for (const store of ['classes','students','timetable','attendance','calendar','sessions','activityCategories','activityActions','activityEvents','classReminders','classEvents','evaluations','evaluationResults','evaluationImports']) {
         if (db.db.objectStoreNames.contains(store)) await db.clearStore(store);
       }
     },
@@ -39,7 +39,7 @@ const methods = {
         classes:d.classes||[], students:d.students||[], timetable:d.timetable||[],
         attendance:d.attendance||[], calendar:d.calendar||[], sessions:d.sessions||[],
         activityCategories:d.activityCategories||[], activityActions:d.activityActions||[],
-        activityEvents:d.activityEvents||[], classReminders:d.classReminders||[], classEvents:d.classEvents||[], evaluations:d.evaluations||[], evaluationResults:d.evaluationResults||[], settings:d.settings||[]
+        activityEvents:d.activityEvents||[], classReminders:d.classReminders||[], classEvents:d.classEvents||[], evaluations:d.evaluations||[], evaluationResults:d.evaluationResults||[], evaluationImports:d.evaluationImports||[], settings:d.settings||[]
       });
     },
 
@@ -50,7 +50,7 @@ const methods = {
         localStorage.setItem(key, JSON.stringify({
           savedAt: new Date().toISOString(),
           reason,
-          appVersion: '7.0.0-compat',
+          appVersion: '7.5.0',
           data
         }));
         return true;
@@ -70,7 +70,7 @@ const methods = {
         try {
           const data = await this.getBackupData();
           const savedAt = new Date().toISOString();
-          localStorage.setItem(`gestion_classe_autobackup_${this.activeSchoolYear}`, JSON.stringify({savedAt,reason:'automatique',appVersion:'7.0.0-compat',data}));
+          localStorage.setItem(`gestion_classe_autobackup_${this.activeSchoolYear}`, JSON.stringify({savedAt,reason:'automatique',appVersion:'7.5.0',data}));
           this.lastAutoBackupAt = savedAt;
           this.showSaveIndicator();
         } catch(e) {
@@ -86,7 +86,7 @@ const methods = {
       for (const name of required) {
         if (!Array.isArray(data[name])) throw new Error(`Sauvegarde invalide : la rubrique « ${name} » est absente ou incorrecte.`);
       }
-      const optional = ['sessions','activityCategories','activityActions','activityEvents','classReminders','classEvents','evaluations','evaluationResults','settings','schoolYears'];
+      const optional = ['sessions','activityCategories','activityActions','activityEvents','classReminders','classEvents','evaluations','evaluationResults','evaluationImports','settings','schoolYears'];
       for (const name of optional) {
         if (data[name] !== undefined && !Array.isArray(data[name])) throw new Error(`Sauvegarde invalide : la rubrique « ${name} » doit être une liste.`);
       }
@@ -119,7 +119,7 @@ const methods = {
           activityCategories:data.activityCategories||[], activityActions:data.activityActions||[],
           activityEvents:data.activityEvents||[], classReminders:data.classReminders||[],
           classEvents:(data.classEvents||[]).map(e=>({...e,schoolYear:e.schoolYear||data.schoolYear||this.activeSchoolYear,visible:e.visible!==false})),
-          evaluations:data.evaluations||[], evaluationResults:data.evaluationResults||[],
+          evaluations:data.evaluations||[], evaluationResults:data.evaluationResults||[], evaluationImports:data.evaluationImports||[],
           settings:data.settings||[], ...(Array.isArray(data.schoolYears)?{schoolYears:data.schoolYears}:{})
         });
         location.reload();
@@ -139,11 +139,11 @@ const methods = {
         activityEvents: await db.getAll('activityEvents'),
         classReminders: await db.getAll('classReminders'),
         classEvents: await db.getAll('classEvents'),
-        evaluations: await db.getAll('evaluations'), evaluationResults: await db.getAll('evaluationResults'),
+        evaluations: await db.getAll('evaluations'), evaluationResults: await db.getAll('evaluationResults'), evaluationImports: await db.getAll('evaluationImports'),
         settings: await db.getAll('settings'),
         schoolYears: await db.getAll('schoolYears'),
         schoolYear: this.activeSchoolYear,
-        appVersion: '7.0.0-compat',
+        appVersion: '7.5.0',
         exportedAt: new Date().toISOString()
       };
   
@@ -170,11 +170,11 @@ const methods = {
         activityEvents: await db.getAll('activityEvents'),
         classReminders: await db.getAll('classReminders'),
         classEvents: await db.getAll('classEvents'),
-        evaluations: await db.getAll('evaluations'), evaluationResults: await db.getAll('evaluationResults'),
+        evaluations: await db.getAll('evaluations'), evaluationResults: await db.getAll('evaluationResults'), evaluationImports: await db.getAll('evaluationImports'),
         settings: await db.getAll('settings'),
         schoolYears: await db.getAll('schoolYears'),
         schoolYear: this.activeSchoolYear,
-        appVersion: '7.0.0-compat',
+        appVersion: '7.5.0',
         exportedAt: new Date().toISOString()
       };
       return data;
@@ -206,7 +206,7 @@ const methods = {
           activityCategories:data.activityCategories||[], activityActions:data.activityActions||[],
           activityEvents:data.activityEvents||[], classReminders:data.classReminders||[],
           classEvents:(data.classEvents||[]).map(e=>({ ...e, schoolYear:e.schoolYear||data.schoolYear||this.activeSchoolYear, visible:e.visible !== false })),
-          evaluations:data.evaluations||[], evaluationResults:data.evaluationResults||[],
+          evaluations:data.evaluations||[], evaluationResults:data.evaluationResults||[], evaluationImports:data.evaluationImports||[],
           settings:data.settings||[]
         };
         // Un ancien export v4.x peut ne pas contenir schoolYears : dans ce cas,
@@ -235,7 +235,7 @@ const methods = {
           classes:await db.getAll('classes'), students:await db.getAll('students'), timetable:await db.getAll('timetable'),
           attendance:await db.getAll('attendance'), calendar:await db.getAll('calendar'), sessions:await db.getAll('sessions'),
           activityCategories:await db.getAll('activityCategories'), activityActions:await db.getAll('activityActions'),
-          activityEvents:await db.getAll('activityEvents'), classReminders:await db.getAll('classReminders'), classEvents:await db.getAll('classEvents'), evaluations:await db.getAll('evaluations'), evaluationResults:await db.getAll('evaluationResults'), settings:await db.getAll('settings')
+          activityEvents:await db.getAll('activityEvents'), classReminders:await db.getAll('classReminders'), classEvents:await db.getAll('classEvents'), evaluations:await db.getAll('evaluations'), evaluationResults:await db.getAll('evaluationResults'), evaluationImports:await db.getAll('evaluationImports'), settings:await db.getAll('settings')
         };
   
         const classMap=new Map();
@@ -315,6 +315,12 @@ const methods = {
           const item={...r,evaluationId,studentId,classId:classMap.get(r.classId)||r.classId};
           await db.put('evaluationResults',item);current.evaluationResults.push(item);resultKeys.add(key);
         }
+        const importIds=new Set(current.evaluationImports.map(x=>x.id));
+        for(const x of (incoming.evaluationImports||[])){
+          if(importIds.has(x.id))continue;
+          const item={...x,classId:classMap.get(x.classId)||x.classId};
+          await db.put('evaluationImports',item);current.evaluationImports.push(item);importIds.add(item.id);
+        }
   
         // Activités : les événements gardent leur ID d'origine. Cela permet de réimporter
         // le même fichier sans doubler les pénalités. Des événements distincts le même jour
@@ -386,6 +392,7 @@ const methods = {
         if (db.db.objectStoreNames.contains('activityEvents')) await db.clearStore('activityEvents');
         if (db.db.objectStoreNames.contains('evaluations')) await db.clearStore('evaluations');
         if (db.db.objectStoreNames.contains('evaluationResults')) await db.clearStore('evaluationResults');
+        if (db.db.objectStoreNames.contains('evaluationImports')) await db.clearStore('evaluationImports');
         await db.clearStore('settings');
         alert("Toutes les données ont été réinitialisées.");
         location.reload();
@@ -393,3 +400,4 @@ const methods = {
     }
 };
 Object.assign(AbsenceApp.prototype, methods);
+

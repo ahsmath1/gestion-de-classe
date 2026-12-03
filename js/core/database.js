@@ -2,8 +2,8 @@
  * Module IndexedDB - AbsenceAppDB
  */
 const DB_NAME = 'AbsenceAppDB';
-const DB_VERSION = 10;
-const APP_SCHEMA_VERSION = 10;
+const DB_VERSION = 11;
+const APP_SCHEMA_VERSION = 11;
 
 class AppDatabase {
   constructor() {
@@ -86,6 +86,11 @@ class AppDatabase {
           const store = db.createObjectStore('evaluationResults', { keyPath: 'id' });
           store.createIndex('evaluationId', 'evaluationId', { unique: false });
           store.createIndex('studentId', 'studentId', { unique: false });
+        }
+        if (!db.objectStoreNames.contains('evaluationImports')) {
+          const store = db.createObjectStore('evaluationImports', { keyPath: 'id' });
+          store.createIndex('schoolYear', 'schoolYear', { unique: false });
+          store.createIndex('evaluationId', 'evaluationId', { unique: false });
         }
 
         // v5.0 : indexation par année scolaire pour éviter les mélanges

@@ -331,6 +331,7 @@ const methods = {
       const customRemark = document.getElementById('student-custom-remark');
       if (customRemark) customRemark.value = student.customRemark || '';
       await this.renderStudentActivityManager(studentId);
+      await this.renderStudentEvaluationProfile(studentId);
       this.navigateTo('view-student-detail');
     },
 

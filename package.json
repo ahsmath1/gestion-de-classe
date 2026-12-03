@@ -1,13 +1,14 @@
 {
   "name": "gestion-de-classe-v7-modulaire",
-  "version": "7.4.0",
+  "version": "7.5.0",
   "private": true,
   "type": "module",
-  "description": "Application locale de gestion de classe, V7.4 — évaluations et moyennes",
+  "description": "Application locale de gestion de classe, V7.5 — évaluations, imports et analyse",
   "scripts": {
     "check:syntax": "node --experimental-vm-modules tests/check-modules.js",
     "check:smoke": "node tests/smoke-modules.js",
-    "test": "npm run check:syntax && npm run check:smoke && npm run check:pdf",
-    "check:pdf": "node tests/pdf-report-tests.js"
+    "test": "npm run check:syntax && npm run check:smoke && npm run check:pdf && npm run check:evaluations",
+    "check:pdf": "node tests/pdf-report-tests.js",
+    "check:evaluations": "node tests/evaluation-service-tests.js"
   }
 }
