@@ -300,7 +300,8 @@ const methods = {
         db.getAll('attendance'), db.getAll('activityEvents'), db.getAll('timetable'),
         db.getAll('activityCategories'), db.getAll('activityActions')
       ]);
-      const att = attAll.filter(a => a.studentId === st.id).sort((a,b) => b.date.localeCompare(a.date) || String(b.timestamp||0).localeCompare(String(a.timestamp||0)));
+      const yearBounds = this.getSchoolYearDateBounds();
+      const att = attAll.filter(a => a.studentId === st.id && a.date >= yearBounds.start && a.date <= yearBounds.end).sort((a,b) => b.date.localeCompare(a.date) || String(b.timestamp||0).localeCompare(String(a.timestamp||0)));
       const ev = evAll.filter(e => e.studentId === st.id && !e.archivedAt).sort((a,b) => String(b.createdAt||b.date).localeCompare(String(a.createdAt||a.date)));
       const maxScore = Number((await db.get('settings','activityMaxScore'))?.value || 20);
       const deducted = ev.reduce((sum,e) => sum + Number(e.penalty || 0), 0);
@@ -319,15 +320,21 @@ const methods = {
       const behaviorReport = this.buildBehaviorsReportHtml(st, esc);
       const generalRemark = this.buildGeneralRemark(st, ev).trim();
       const practicesReport = this.buildPracticesReportHtml(st.pratiquesAttitudes, esc);
+      const evaluationReport = await this.buildStudentEvaluationReportHtml(st);
+      const attendanceCounts = this.getStudentAttendanceCounts(att);
       this.openPrintReport(`Rapport — ${st.nom} ${st.prenom}`, `
         <h1>${esc(st.nom)} ${esc(st.prenom)}</h1>
         <p><b>Classe :</b> ${esc(st.classId)} — <b>Année :</b> ${esc(this.activeSchoolYear)}</p>
         <h2>Présence détaillée</h2>
-        <p><b>Absences :</b> ${att.filter(a=>a.status==='A').length} &nbsp; | &nbsp; <b>Retards :</b> ${att.filter(a=>a.status==='R').length}</p>
+        <p><b>Absences :</b> ${attendanceCounts.absences.total} &nbsp; | &nbsp; <b>Retards :</b> ${attendanceCounts.retards.total}</p>
         <table border="1" cellspacing="0" cellpadding="7" width="100%"><thead><tr><th>Date</th><th>Horaire</th><th>Statut</th></tr></thead><tbody>${attendanceRows}</tbody></table>
         <h2>Comportement détaillé</h2>
         <p>Note actuelle : <b>${score.toFixed(2)} / ${maxScore}</b> — Ajustement net : <b>${deducted>0?'−':'+'}${Math.abs(deducted).toFixed(2)} point(s)</b></p>
         <table border="1" cellspacing="0" cellpadding="7" width="100%"><thead><tr><th>Date</th><th>Catégorie</th><th>Pénalité</th><th>Points</th></tr></thead><tbody>${eventRows}</tbody></table>
+        <h3>Récapitulatif de l’assiduité</h3>
+        <table border="1" cellspacing="0" cellpadding="7" width="100%"><thead><tr><th>Indicateur</th><th>Semestre 1</th><th>Semestre 2</th><th>Total annuel</th></tr></thead><tbody><tr><td>Absences</td><td>${attendanceCounts.absences.s1}</td><td>${attendanceCounts.absences.s2}</td><td><b>${attendanceCounts.absences.total}</b></td></tr><tr><td>Retards</td><td>${attendanceCounts.retards.s1}</td><td>${attendanceCounts.retards.s2}</td><td><b>${attendanceCounts.retards.total}</b></td></tr></tbody></table>
+        <p><small>Les absences et retards sont des indicateurs d’assiduité. Ils n’entraînent aucune déduction automatique des notes ou des moyennes.</small></p>
+        ${evaluationReport}
         ${behaviorReport}
         ${generalRemark ? `<h2>Remarques générales</h2><p>${esc(generalRemark)}</p>` : ''}
         ${st.customRemark && String(st.customRemark).trim() ? `<div style="margin-top:12px;padding:12px;border-left:4px solid #888;background:#f7f7f7"><b>✍️ Remarque personnalisée :</b><p style="margin:6px 0 0">${esc(st.customRemark)}</p></div>` : ''}

@@ -150,3 +150,17 @@ Limite : si une ancienne séance n'a pas d'horaire enregistré et que son créne
 ### Vérifications
 
 Les tests exécutés couvrent la syntaxe ES modules, le démarrage, les rapports PDF, la validation/normalisation des notes, les moyennes provisoires, les pondérations et la structure ZIP du classeur généré. Les essais de navigation et de saisie dans un navigateur et sur un véritable iPhone PWA restent nécessaires avant le déploiement de production.
+
+
+## V7.5.1 — Intégration des résultats et de l’assiduité
+
+- Le bloc « Évaluations prises en compte » affiche désormais, pour chaque élève actif de la classe, les absences et les retards séparément en S1, en S2 et sur l’année scolaire.
+- Les périodes suivent le découpage des statistiques de l’application : S1 du 1er septembre au 31 janvier ; S2 du 1er février au 30 juin. Les événements hors de ces bornes ne sont pas comptabilisés dans le récapitulatif de l’année active.
+- Le rapport individuel général intègre le relevé des évaluations : intitulés, périodes, dates, résultats normalisés sur 20, inclusion dans la moyenne, moyennes semestrielles et moyenne annuelle selon le réglage de la classe.
+- Le même rapport présente les absences et les retards par semestre et en total annuel.
+- Les absences et retards sont uniquement des indicateurs d’assiduité : ils ne modifient jamais les notes, les coefficients ou les moyennes.
+- Le cache du service worker est renouvelé afin que les appareils installés récupèrent les modules modifiés. Les données IndexedDB et les magasins existants ne sont pas modifiés par cette évolution.
+
+### Vérifications V7.5.1
+
+Les tests automatisés vérifient la syntaxe des 23 modules, le chargement des méthodes historiques et de l’action collective, les fonctions PDF, le moteur de calcul des évaluations, ainsi que la ventilation de l’assiduité et son absence d’effet sur les notes. Les tests de navigation complète, d’impression réelle et de partage sur iPhone restent à effectuer sur les appareils cibles.

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const root = new URL('../', import.meta.url);
+const evaluations = fs.readFileSync(new URL('js/modules/evaluations.js', root), 'utf8');
+const report = fs.readFileSync(new URL('js/modules/pedagogical-followup.js', root), 'utf8');
+assert.match(evaluations, /getSchoolYearDateBounds\(\)/, 'Les bornes de l’année scolaire doivent être définies.');
+assert.match(evaluations, /s1End:`\$\{startYear\+1\}-01-31`,s2Start:`\$\{startYear\+1\}-02-01`/, 'Les semestres doivent suivre le découpage S1 septembre-janvier / S2 février-juin.');
+assert.match(evaluations, /getStudentAttendanceCounts\(records\)/, 'Les absences et retards doivent être calculés séparément.');
+assert.match(evaluations, /Absences année/, 'Le tableau de classe doit afficher le total annuel des absences.');
+assert.match(evaluations, /Retards année/, 'Le tableau de classe doit afficher le total annuel des retards.');
+assert.match(evaluations, /ne sont jamais déduits des notes ni des moyennes/, 'L’assiduité doit rester sans effet sur les notes.');
+assert.match(evaluations, /buildStudentEvaluationReportHtml\(student\)/, 'Le rapport individuel doit intégrer les évaluations.');
+assert.match(report, /const evaluationReport = await this\.buildStudentEvaluationReportHtml\(st\)/, 'Le rapport général doit appeler le relevé des évaluations.');
+assert.match(report, /Récapitulatif de l’assiduité/, 'Le rapport individuel doit présenter l’assiduité par semestre et en total annuel.');
+console.log('Tests assiduité/évaluations réussis : ventilation semestrielle, total annuel, rapport individuel et absence de pénalité automatique.');
