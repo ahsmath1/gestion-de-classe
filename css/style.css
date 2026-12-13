@@ -1139,3 +1139,15 @@ input, select, textarea, button { max-width: 100%; }
 .qc-history-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-color,#e2e8f0);font-size:.9rem}
 .qc-history-row span{color:var(--text-secondary,#64748b);text-align:right}
 @media(max-width:600px){.qc-options{grid-template-columns:repeat(2,minmax(0,1fr))}.qc-criteria{grid-template-columns:repeat(2,minmax(0,1fr))}.qc-history-row{flex-direction:column;gap:3px}.qc-history-row span{text-align:left}}
+
+/* V7.5.3 — affichage personnalisable des colonnes du tableau des évaluations */
+.eval-column-hidden{display:none!important}
+.eval-column-tools{margin:8px 0 12px}
+.eval-column-tools details{border:1px solid var(--border-color,#dbe1e8);border-radius:9px;padding:10px 12px;background:var(--surface-secondary,#f8fafc)}
+.eval-column-tools summary{cursor:pointer;font-weight:600;min-height:28px;display:flex;align-items:center}
+.eval-column-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.eval-column-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px;padding-top:8px;border-top:1px solid var(--border-color,#dbe1e8)}
+.eval-column-options label{display:flex;align-items:center;gap:8px;min-width:0;font-size:.9rem;padding:4px 0}
+.eval-column-options input{width:18px;height:18px;flex:0 0 auto}
+
+@media print{.eval-column-tools{display:none!important}}

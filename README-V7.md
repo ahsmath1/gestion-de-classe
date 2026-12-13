@@ -175,3 +175,8 @@ Les tests automatisés vérifient la syntaxe des 23 modules, le chargement des m
 - Les absences et retards n’entraînent aucune déduction de points et ne modifient aucune moyenne.
 - Le tableau commun est également utilisé pour l’export CSV/Excel et l’impression/PDF des résultats.
 - Aucun changement de schéma IndexedDB ni des données enregistrées.
+
+
+## V7.5.3 — Affichage personnalisable des colonnes
+
+Le tableau des résultats propose « Afficher / masquer les colonnes ». Chaque colonne d’évaluation, moyenne semestrielle, indicateur d’absence ou de retard et total annuel peut être affiché ou masqué individuellement. Les actions « Tout afficher » et « Tout masquer » sont disponibles. Les préférences sont mémorisées par classe et année scolaire dans IndexedDB (store settings) et sont incluses dans les sauvegardes existantes. Masquer une colonne ne supprime aucune donnée et ne modifie aucun calcul. Les exports et impressions reprennent la vue actuellement affichée.

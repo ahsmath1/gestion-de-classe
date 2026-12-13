@@ -1,9 +1,9 @@
 {
   "name": "gestion-de-classe-v7-modulaire",
-  "version": "7.5.2",
+  "version": "7.5.3",
   "private": true,
   "type": "module",
-  "description": "Application locale de gestion de classe, V7.5.2 — notes et assiduité en tableau commun",
+  "description": "Application locale de gestion de classe, V7.5.3 — colonnes personnalisables",
   "scripts": {
     "check:syntax": "node --experimental-vm-modules tests/check-modules.js",
     "check:smoke": "node tests/smoke-modules.js",

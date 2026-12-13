@@ -8,11 +8,15 @@ assert.match(evaluations, /s1End:`\$\{startYear\+1\}-01-31`,s2Start:`\$\{startYe
 assert.match(evaluations, /getStudentAttendanceCounts\(records\)/, 'Les absences et retards doivent être calculés séparément.');
 assert.match(evaluations, /Absences année/, 'Le tableau de classe doit afficher le total annuel des absences.');
 assert.match(evaluations, /Retards année/, 'Le tableau de classe doit afficher le total annuel des retards.');
-assert.match(evaluations, /<th>Moyenne S1<\/th><th>Absences S1<\/th><th>Retards S1<\/th>/, 'Les absences et retards du S1 doivent être immédiatement après la moyenne S1.');
-assert.match(evaluations, /<th>Moyenne S2<\/th><th>Absences S2<\/th><th>Retards S2<\/th>/, 'Les absences et retards du S2 doivent être immédiatement après la moyenne S2.');
-assert.match(evaluations, /<th>Moyenne annuelle<\/th><th>Total absences<\/th><th>Total retards<\/th>/, 'Les totaux annuels doivent figurer à côté de la moyenne annuelle.');
+assert.match(evaluations, /key:'avg-s1',label:'Moyenne S1'.*key:'abs-s1',label:'Absences S1'.*key:'late-s1',label:'Retards S1'/, 'Les absences et retards du S1 doivent être immédiatement après la moyenne S1.');
+assert.match(evaluations, /key:'avg-s2',label:'Moyenne S2'.*key:'abs-s2',label:'Absences S2'.*key:'late-s2',label:'Retards S2'/, 'Les absences et retards du S2 doivent être immédiatement après la moyenne S2.');
+assert.match(evaluations, /key:'avg-year',label:'Moyenne annuelle'.*key:'abs-year',label:'Total absences'.*key:'late-year',label:'Total retards'/, 'Les totaux annuels doivent figurer à côté de la moyenne annuelle.');
 assert.match(evaluations, /const sem1=allEvals\.filter\(e=>e\.semester===1\),sem2=allEvals\.filter\(e=>e\.semester===2\)/, 'Toutes les évaluations doivent rester visibles, même si elles sont exclues du calcul de moyenne.');
 assert.doesNotMatch(evaluations, /eval-attendance-summary/, 'Aucun tableau d’assiduité séparé ne doit être généré.');
+assert.match(evaluations, /Afficher \/ masquer les colonnes/, 'Le tableau doit proposer un contrôle de visibilité des colonnes.');
+assert.match(evaluations, /evaluationColumnsSettingsKey/, 'Les préférences de colonnes doivent être enregistrées par classe et année scolaire.');
+assert.match(evaluations, /setAllEvaluationColumnsVisibility/, 'Le tableau doit permettre de tout afficher ou tout masquer.');
+assert.match(evaluations, /applyEvaluationColumnVisibility/, 'La visibilité des colonnes doit être appliquée au tableau.');
 assert.match(evaluations, /ne sont jamais déduits des notes ni des moyennes/, 'L’assiduité doit rester sans effet sur les notes.');
 assert.match(evaluations, /buildStudentEvaluationReportHtml\(student\)/, 'Le rapport individuel doit intégrer les évaluations.');
 assert.match(report, /const evaluationReport = await this\.buildStudentEvaluationReportHtml\(st\)/, 'Le rapport général doit appeler le relevé des évaluations.');
