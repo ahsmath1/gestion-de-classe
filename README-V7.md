@@ -164,3 +164,14 @@ Les tests exécutés couvrent la syntaxe ES modules, le démarrage, les rapports
 ### Vérifications V7.5.1
 
 Les tests automatisés vérifient la syntaxe des 23 modules, le chargement des méthodes historiques et de l’action collective, les fonctions PDF, le moteur de calcul des évaluations, ainsi que la ventilation de l’assiduité et son absence d’effet sur les notes. Les tests de navigation complète, d’impression réelle et de partage sur iPhone restent à effectuer sur les appareils cibles.
+
+
+## V7.5.2 — Tableau commun des notes et de l’assiduité
+
+- Le tableau principal des résultats affiche désormais, sur une seule ligne par élève, les notes de toutes les évaluations actives, les moyennes semestrielles et annuelle, ainsi que les absences et retards.
+- Ordre des colonnes : évaluations du S1, moyenne S1, absences S1, retards S1 ; évaluations du S2, moyenne S2, absences S2, retards S2 ; moyenne annuelle, total annuel des absences, total annuel des retards.
+- Les évaluations restent visibles même lorsqu’elles sont exclues du calcul de la moyenne ; leur case « Inclure » continue uniquement de contrôler le calcul.
+- Le tableau d’assiduité séparé a été supprimé afin d’éviter la duplication : les indicateurs sont désormais côte à côte avec les résultats.
+- Les absences et retards n’entraînent aucune déduction de points et ne modifient aucune moyenne.
+- Le tableau commun est également utilisé pour l’export CSV/Excel et l’impression/PDF des résultats.
+- Aucun changement de schéma IndexedDB ni des données enregistrées.

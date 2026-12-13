@@ -8,8 +8,13 @@ assert.match(evaluations, /s1End:`\$\{startYear\+1\}-01-31`,s2Start:`\$\{startYe
 assert.match(evaluations, /getStudentAttendanceCounts\(records\)/, 'Les absences et retards doivent être calculés séparément.');
 assert.match(evaluations, /Absences année/, 'Le tableau de classe doit afficher le total annuel des absences.');
 assert.match(evaluations, /Retards année/, 'Le tableau de classe doit afficher le total annuel des retards.');
+assert.match(evaluations, /<th>Moyenne S1<\/th><th>Absences S1<\/th><th>Retards S1<\/th>/, 'Les absences et retards du S1 doivent être immédiatement après la moyenne S1.');
+assert.match(evaluations, /<th>Moyenne S2<\/th><th>Absences S2<\/th><th>Retards S2<\/th>/, 'Les absences et retards du S2 doivent être immédiatement après la moyenne S2.');
+assert.match(evaluations, /<th>Moyenne annuelle<\/th><th>Total absences<\/th><th>Total retards<\/th>/, 'Les totaux annuels doivent figurer à côté de la moyenne annuelle.');
+assert.match(evaluations, /const sem1=allEvals\.filter\(e=>e\.semester===1\),sem2=allEvals\.filter\(e=>e\.semester===2\)/, 'Toutes les évaluations doivent rester visibles, même si elles sont exclues du calcul de moyenne.');
+assert.doesNotMatch(evaluations, /eval-attendance-summary/, 'Aucun tableau d’assiduité séparé ne doit être généré.');
 assert.match(evaluations, /ne sont jamais déduits des notes ni des moyennes/, 'L’assiduité doit rester sans effet sur les notes.');
 assert.match(evaluations, /buildStudentEvaluationReportHtml\(student\)/, 'Le rapport individuel doit intégrer les évaluations.');
 assert.match(report, /const evaluationReport = await this\.buildStudentEvaluationReportHtml\(st\)/, 'Le rapport général doit appeler le relevé des évaluations.');
 assert.match(report, /Récapitulatif de l’assiduité/, 'Le rapport individuel doit présenter l’assiduité par semestre et en total annuel.');
-console.log('Tests assiduité/évaluations réussis : ventilation semestrielle, total annuel, rapport individuel et absence de pénalité automatique.');
+console.log('Tests assiduité/évaluations réussis : notes et assiduité sur une même ligne, ventilation S1/S2, totaux annuels, rapport individuel et absence de pénalité automatique.');
