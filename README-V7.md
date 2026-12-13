@@ -180,3 +180,7 @@ Les tests automatisés vérifient la syntaxe des 23 modules, le chargement des m
 ## V7.5.3 — Affichage personnalisable des colonnes
 
 Le tableau des résultats propose « Afficher / masquer les colonnes ». Chaque colonne d’évaluation, moyenne semestrielle, indicateur d’absence ou de retard et total annuel peut être affiché ou masqué individuellement. Les actions « Tout afficher » et « Tout masquer » sont disponibles. Les préférences sont mémorisées par classe et année scolaire dans IndexedDB (store settings) et sont incluses dans les sauvegardes existantes. Masquer une colonne ne supprime aucune donnée et ne modifie aucun calcul. Les exports et impressions reprennent la vue actuellement affichée.
+
+
+## V7.5.4 — Gestion des colonnes
+Le tableau des résultats affiche désormais un bouton visible « Gérer les colonnes » au-dessus du tableau. Le bouton ouvre/ferme le panneau de cases à cocher, avec « Tout afficher » et « Tout masquer ». Les choix restent enregistrés par classe et année scolaire ; masquer une colonne ne supprime aucune donnée et ne modifie aucun calcul.

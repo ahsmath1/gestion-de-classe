@@ -13,7 +13,9 @@ assert.match(evaluations, /key:'avg-s2',label:'Moyenne S2'.*key:'abs-s2',label:'
 assert.match(evaluations, /key:'avg-year',label:'Moyenne annuelle'.*key:'abs-year',label:'Total absences'.*key:'late-year',label:'Total retards'/, 'Les totaux annuels doivent figurer à côté de la moyenne annuelle.');
 assert.match(evaluations, /const sem1=allEvals\.filter\(e=>e\.semester===1\),sem2=allEvals\.filter\(e=>e\.semester===2\)/, 'Toutes les évaluations doivent rester visibles, même si elles sont exclues du calcul de moyenne.');
 assert.doesNotMatch(evaluations, /eval-attendance-summary/, 'Aucun tableau d’assiduité séparé ne doit être généré.');
-assert.match(evaluations, /Afficher \/ masquer les colonnes/, 'Le tableau doit proposer un contrôle de visibilité des colonnes.');
+assert.match(evaluations, /Gérer les colonnes/, 'Le tableau doit afficher un bouton visible de gestion des colonnes.');
+assert.match(evaluations, /id="eval-column-panel" hidden/, 'Le panneau de colonnes doit être replié au départ.');
+assert.match(evaluations, /columnButton\.addEventListener\('click'/, 'Le bouton doit ouvrir et fermer le panneau.');
 assert.match(evaluations, /evaluationColumnsSettingsKey/, 'Les préférences de colonnes doivent être enregistrées par classe et année scolaire.');
 assert.match(evaluations, /setAllEvaluationColumnsVisibility/, 'Le tableau doit permettre de tout afficher ou tout masquer.');
 assert.match(evaluations, /applyEvaluationColumnVisibility/, 'La visibilité des colonnes doit être appliquée au tableau.');
